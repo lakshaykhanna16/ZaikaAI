@@ -1,51 +1,52 @@
+import { NavLink, Link } from 'react-router-dom'
 
 function Navbar() {
-    return (
-        <nav className="absolute left-0 top-0 z-20 w-full px-6 py-6 md:px-12">
+    const linkStyle = ({ isActive }) =>
+        `text-sm transition-colors ${
+            isActive
+                ? 'text-zaika-batter'
+                : 'text-zaika-batter/65 hover:text-white'
+        }`
 
+    return (
+        <nav className="absolute left-0 top-0 z-30 w-full px-6 py-6 md:px-12">
             <div className="mx-auto flex max-w-7xl items-center justify-between">
 
                 {/* Logo */}
-                <a href="/" className="font-display text-3xl font-semibold tracking-tight text-zaika-batter">
+                <Link
+                    to="/"
+                    className="font-display text-3xl font-semibold tracking-tight text-zaika-batter"
+                >
                     zaika<span className="italic">ai</span>.
-                </a>
+                </Link>
 
                 {/* Navigation */}
-                <div className="hidden items-center gap-10 md:flex">
-
-                    <a
-                        href="/"
-                        className="text-sm text-zaika-batter transition-colors hover:text-white"
-                    >
+                <div className="hidden items-center gap-8 md:flex">
+                    <NavLink to="/" end className={linkStyle}>
                         Home
-                    </a>
+                    </NavLink>
 
-                    <a
-                        href="/recipes"
-                        className="text-sm text-zaika-batter/70 transition-colors hover:text-zaika-batter"
-                    >
+                    <NavLink to="/discover" className={linkStyle}>
                         Discover
-                    </a>
+                    </NavLink>
 
-                    <a
-                        href="/about"
-                        className="text-sm text-zaika-batter/70 transition-colors hover:text-zaika-batter"
-                    >
-                        Our story
-                    </a>
+                    <NavLink to="/kitchen" className={linkStyle}>
+                        My Kitchen
+                    </NavLink>
 
+                    <NavLink to="/saved" className={linkStyle}>
+                        Saved
+                    </NavLink>
                 </div>
 
                 {/* Account */}
-                <a
-                    href="/account"
+                <Link
+                    to="/login"
                     className="rounded-full border border-zaika-batter/50 px-5 py-2.5 text-xs font-medium tracking-wide text-zaika-batter transition-all hover:bg-zaika-batter hover:text-zaika-wine"
                 >
                     SIGN IN
-                </a>
-
+                </Link>
             </div>
-
         </nav>
     )
 }
