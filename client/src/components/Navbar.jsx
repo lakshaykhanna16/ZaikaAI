@@ -1,6 +1,9 @@
-import { NavLink, Link } from 'react-router-dom'
+import { NavLink, Link, useLocation } from 'react-router-dom'
 
 function Navbar() {
+    const { pathname } = useLocation()
+    const isRecipeDetails = /^\/recipes\/[^/]+$/.test(pathname)
+
     const linkStyle = ({ isActive }) =>
         `text-sm transition-colors ${
             isActive
@@ -9,7 +12,13 @@ function Navbar() {
         }`
 
     return (
-        <nav className="absolute left-0 top-0 z-30 w-full px-6 py-6 md:px-12">
+        <nav
+            className={`absolute left-0 top-0 z-30 w-full px-6 py-6 md:px-12 ${
+                isRecipeDetails
+                    ? 'border-b border-white/10 bg-[#22160F]/75 backdrop-blur-md'
+                    : ''
+            }`}
+        >
             <div className="mx-auto flex max-w-7xl items-center justify-between">
 
                 {/* Logo */}

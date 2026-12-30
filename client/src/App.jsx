@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 
+import RecipeDetails from './pages/RecipeDetails'
 import Navbar from './components/Navbar.jsx'
 import Home from './pages/Home.jsx'
 import Discover from './pages/Discover.jsx'
@@ -35,6 +36,7 @@ function App() {
           <Route path="/" element={<Home />} />
           <Route path="/discover" element={<Discover />} />
           <Route path="/recipes" element={<RecipeResults />} />
+          <Route path="/recipes/:recipeId" element={<RecipeDetails />} />
           <Route path="/kitchen" element={<ComingSoon title="My Kitchen" />} />
           <Route path="/saved" element={<ComingSoon title="Saved Recipes" />} />
           <Route path="/login" element={<ComingSoon title="Welcome Back" />} />

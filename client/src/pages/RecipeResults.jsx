@@ -1,38 +1,6 @@
 
 import { useLocation, useNavigate } from 'react-router-dom'
-
-const sampleRecipes = [
-  {
-    id: 1,
-    name: 'Paneer Butter Masala',
-    description: 'Rich, creamy tomato gravy with soft paneer.',
-    time: '30 min',
-    cuisine: 'Indian',
-    difficulty: 'Easy',
-    image:
-      'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=800',
-  },
-  {
-    id: 2,
-    name: 'Vegetable Stir Fry',
-    description: 'Fresh vegetables tossed in a flavourful sauce.',
-    time: '20 min',
-    cuisine: 'Chinese',
-    difficulty: 'Easy',
-    image:
-      'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=800',
-  },
-  {
-    id: 3,
-    name: 'Creamy Tomato Pasta',
-    description: 'A comforting pasta with a delicious tomato sauce.',
-    time: '25 min',
-    cuisine: 'Italian',
-    difficulty: 'Easy',
-    image:
-      'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=800',
-  },
-]
+import recipes from '../data/recipes'
 
 function RecipeResults() {
   const location = useLocation()
@@ -142,16 +110,17 @@ function RecipeResults() {
           </div>
 
           <p className="text-sm text-zaika-cocoa/60">
-            Sample recipes
+            {recipes.length} recipes
           </p>
         </div>
 
         {/* Recipe Cards */}
         <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {sampleRecipes.map((recipe) => (
+          {recipes.map((recipe) => (
             <article
               key={recipe.id}
-              className="group overflow-hidden rounded-2xl border border-zaika-caramel/15 bg-white/70 transition hover:-translate-y-1 hover:shadow-lg"
+              onClick={() => navigate(`/recipes/${recipe.id}`)}
+              className="group cursor-pointer overflow-hidden rounded-2xl border border-zaika-caramel/15 bg-white/70 transition hover:-translate-y-1 hover:shadow-lg"
             >
               <div className="aspect-[4/3] overflow-hidden">
                 <img
@@ -176,9 +145,13 @@ function RecipeResults() {
                   {recipe.description}
                 </p>
 
-                <div className="mt-6 border-t border-zaika-caramel/15 pt-4">
+                <div className="mt-6 flex items-center justify-between border-t border-zaika-caramel/15 pt-4">
                   <span className="text-sm text-zaika-cocoa">
                     ◷ {recipe.time}
+                  </span>
+
+                  <span className="text-sm font-medium text-zaika-wine transition group-hover:translate-x-1">
+                    View recipe →
                   </span>
                 </div>
               </div>
