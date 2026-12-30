@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
+import { toggleListItem } from '../../utils/array.js'
+import { normalizeText } from '../../utils/strings.js'
 
 const cuisines = [
   'Indian',
@@ -42,8 +44,7 @@ function IngredientSearch() {
     if (!newIngredient) return
 
     const alreadyExists = ingredients.some(
-      (ingredient) =>
-        ingredient.toLowerCase() === newIngredient.toLowerCase()
+      (ingredient) => normalizeText(ingredient) === normalizeText(newIngredient)
     )
 
     if (alreadyExists) return
@@ -60,14 +61,8 @@ function IngredientSearch() {
     )
   }
 
-  function toggleSelection(value, currentSelections, setSelections) {
-    if (currentSelections.includes(value)) {
-      setSelections(
-        currentSelections.filter((item) => item !== value)
-      )
-    } else {
-      setSelections([...currentSelections, value])
-    }
+  function toggleSelection(value, setSelections) {
+    setSelections((previous) => toggleListItem(previous, value))
   }
 
   function discoverRecipes() {
@@ -166,13 +161,7 @@ function IngredientSearch() {
                 <button
                   key={cuisine}
                   type="button"
-                  onClick={() =>
-                    toggleSelection(
-                      cuisine,
-                      selectedCuisines,
-                      setSelectedCuisines
-                    )
-                  }
+                  onClick={() => toggleSelection(cuisine, setSelectedCuisines)}
                   className={`rounded-full border px-5 py-2.5 text-sm transition ${
                     selectedCuisines.includes(cuisine)
                       ? 'border-zaika-wine bg-zaika-wine text-zaika-batter'
@@ -232,13 +221,7 @@ function IngredientSearch() {
                 <button
                   key={diet}
                   type="button"
-                  onClick={() =>
-                    toggleSelection(
-                      diet,
-                      selectedDiets,
-                      setSelectedDiets
-                    )
-                  }
+                  onClick={() => toggleSelection(diet, setSelectedDiets)}
                   className={`rounded-full border px-5 py-2.5 text-sm transition ${
                     selectedDiets.includes(diet)
                       ? 'border-zaika-wine bg-zaika-wine text-zaika-batter'

@@ -1,16 +1,23 @@
-
 const recipes = [
   {
     id: '1',
     name: 'Paneer Butter Masala',
-    description: 'Rich, creamy tomato gravy with soft paneer and aromatic Indian spices.',
+    description:
+      'Rich, creamy tomato gravy with soft paneer and aromatic Indian spices.',
+
     time: '30 min',
     prepTime: '10 min',
     cookTime: '20 min',
     servings: 2,
     difficulty: 'Easy',
     cuisine: 'Indian',
-    image: 'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=1200',
+
+    mealTypes: ['Lunch', 'Dinner'],
+
+    dietaryPreferences: ['Vegetarian'],
+
+    image:
+      'https://images.unsplash.com/photo-1631452180519-c014fe946bc7?w=1200',
 
     ingredients: [
       { name: 'Paneer', quantity: '200 g' },
@@ -35,14 +42,22 @@ const recipes = [
   {
     id: '2',
     name: 'Vegetable Stir Fry',
-    description: 'Fresh, colourful vegetables tossed in a flavourful Asian-inspired sauce.',
+    description:
+      'Fresh, colourful vegetables tossed in a flavourful Asian-inspired sauce.',
+
     time: '20 min',
     prepTime: '10 min',
     cookTime: '10 min',
     servings: 2,
     difficulty: 'Easy',
     cuisine: 'Chinese',
-    image: 'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=1200',
+
+    mealTypes: ['Lunch', 'Dinner'],
+
+    dietaryPreferences: ['Vegetarian', 'Vegan'],
+
+    image:
+      'https://images.unsplash.com/photo-1512058564366-18510be2db19?w=1200',
 
     ingredients: [
       { name: 'Broccoli', quantity: '1 cup' },
@@ -66,14 +81,22 @@ const recipes = [
   {
     id: '3',
     name: 'Creamy Tomato Pasta',
-    description: 'A comforting Italian-inspired pasta tossed in a rich and creamy tomato sauce.',
+    description:
+      'A comforting Italian-inspired pasta tossed in a rich and creamy tomato sauce.',
+
     time: '25 min',
     prepTime: '10 min',
     cookTime: '15 min',
     servings: 2,
     difficulty: 'Easy',
     cuisine: 'Italian',
-    image: 'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=1200',
+
+    mealTypes: ['Lunch', 'Dinner'],
+
+    dietaryPreferences: ['Vegetarian'],
+
+    image:
+      'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=1200',
 
     ingredients: [
       { name: 'Pasta', quantity: '200 g' },

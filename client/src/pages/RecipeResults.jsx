@@ -1,164 +1,164 @@
-
+import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import RecipeResultsSection from '../components/recipes/RecipeResultsSection.jsx'
+import RecipeSearchSection from '../components/recipes/RecipeSearchSection.jsx'
 import recipes from '../data/recipes'
+import { normalizeText } from '../utils/strings.js'
+
+const EMPTY_PREFERENCES = {
+  ingredients: [],
+  cuisines: [],
+  mealType: '',
+  dietaryPreferences: [],
+}
+
+function getInitialPreferences(locationState) {
+  return locationState?.searchPreferences || locationState || EMPTY_PREFERENCES
+}
+
+function getMatchedIngredients(recipe, requestedIngredients) {
+  return requestedIngredients.filter((requestedIngredient) =>
+    recipeHasIngredient(recipe, requestedIngredient)
+  )
+}
+
+function recipeHasIngredient(recipe, requestedIngredient) {
+  const normalizedRequest = normalizeText(requestedIngredient)
+
+  return recipe.ingredients.some((ingredient) =>
+    normalizeText(ingredient.name).includes(normalizedRequest)
+  )
+}
+
+function matchesIngredients(matchedIngredients, ingredients) {
+  return ingredients.length === 0 || matchedIngredients.length > 0
+}
+
+function matchesCuisine(recipe, cuisines) {
+  return (
+    cuisines.length === 0 ||
+    cuisines.some(
+      (cuisine) => normalizeText(cuisine) === normalizeText(recipe.cuisine)
+    )
+  )
+}
+
+function matchesMealType(recipe, mealType) {
+  return !mealType || recipe.mealTypes?.includes(mealType)
+}
+
+function matchesDiet(recipe, dietaryPreferences) {
+  return (
+    dietaryPreferences.length === 0 ||
+    dietaryPreferences.every((diet) =>
+      recipe.dietaryPreferences?.includes(diet)
+    )
+  )
+}
+
+function matchesSearch(recipe, searchQuery) {
+  const query = normalizeText(searchQuery)
+
+  if (!query) {
+    return true
+  }
+
+  const nameMatches = normalizeText(recipe.name).includes(query)
+  const ingredientMatches = recipe.ingredients.some((ingredient) =>
+    normalizeText(ingredient.name).includes(query)
+  )
+
+  return nameMatches || ingredientMatches
+}
+
+function matchesRecipe(recipe, matchedIngredients, preferences, searchQuery) {
+  return (
+    matchesIngredients(matchedIngredients, preferences.ingredients) &&
+    matchesCuisine(recipe, preferences.cuisines) &&
+    matchesMealType(recipe, preferences.mealType) &&
+    matchesDiet(recipe, preferences.dietaryPreferences) &&
+    matchesSearch(recipe, searchQuery)
+  )
+}
+
+function getFilteredRecipes(allRecipes, searchPreferences, searchQuery) {
+  const preferences = {
+    ingredients: searchPreferences.ingredients || [],
+    cuisines: searchPreferences.cuisines || [],
+    mealType: searchPreferences.mealType || '',
+    dietaryPreferences: searchPreferences.dietaryPreferences || [],
+  }
+
+  return allRecipes
+    .map((recipe) => ({
+      ...recipe,
+      matchedIngredients: getMatchedIngredients(
+        recipe,
+        preferences.ingredients
+      ),
+    }))
+    .filter((recipe) =>
+      matchesRecipe(
+        recipe,
+        recipe.matchedIngredients,
+        preferences,
+        searchQuery
+      )
+    )
+    .sort(
+      (firstRecipe, secondRecipe) =>
+        secondRecipe.matchedIngredients.length -
+        firstRecipe.matchedIngredients.length
+    )
+}
 
 function RecipeResults() {
   const location = useLocation()
   const navigate = useNavigate()
 
-  const searchPreferences = location.state
+  const [searchPreferences, setSearchPreferences] = useState(() =>
+    getInitialPreferences(location.state)
+  )
+  const [searchQuery, setSearchQuery] = useState(
+    () => location.state?.searchQuery || ''
+  )
 
-  if (!searchPreferences) {
-    return (
-      <main className="flex min-h-screen flex-col items-center justify-center bg-zaika-batter px-6 text-center">
-        <h1 className="font-display text-3xl text-zaika-cocoa">
-          Let's find something delicious.
-        </h1>
+  const ingredients = searchPreferences.ingredients || []
+  const cuisines = searchPreferences.cuisines || []
+  const mealType = searchPreferences.mealType || ''
+  const dietaryPreferences = searchPreferences.dietaryPreferences || []
 
-        <p className="mt-3 text-zaika-cocoa/70">
-          Start by telling us what's in your kitchen.
-        </p>
+  const filteredRecipes = getFilteredRecipes(
+    recipes,
+    searchPreferences,
+    searchQuery
+  )
 
-        <button
-          onClick={() => navigate('/discover')}
-          className="mt-6 rounded-full bg-zaika-wine px-8 py-3 text-zaika-batter"
-        >
-          Explore Recipes
-        </button>
-      </main>
-    )
+  function clearFilters() {
+    setSearchPreferences(EMPTY_PREFERENCES)
+    setSearchQuery('')
   }
 
   return (
     <main className="min-h-screen bg-zaika-batter px-6 py-16">
       <div className="mx-auto max-w-7xl">
+        <RecipeSearchSection
+          ingredients={ingredients}
+          cuisines={cuisines}
+          mealType={mealType}
+          dietaryPreferences={dietaryPreferences}
+          searchQuery={searchQuery}
+          onSearchChange={setSearchQuery}
+          onModifySearch={() => navigate('/discover')}
+        />
 
-        {/* Header */}
-        <div className="mb-12">
-          <p className="text-xs font-semibold uppercase tracking-[0.25em] text-zaika-caramel">
-            Your recipe collection
-          </p>
-
-          <h1 className="mt-4 font-display text-4xl text-zaika-cocoa md:text-5xl">
-            A little inspiration for your kitchen.
-          </h1>
-
-          <p className="mt-4 max-w-2xl text-zaika-cocoa/70">
-            Here are some ideas to get you cooking.
-          </p>
-
-          <button
-            onClick={() => navigate('/discover')}
-            className="mt-6 text-sm font-medium text-zaika-wine underline underline-offset-4"
-          >
-            ← Modify your search
-          </button>
-        </div>
-
-        {/* Search Summary */}
-        <section className="mb-12 rounded-2xl border border-zaika-caramel/20 bg-white/50 p-6">
-          <h2 className="font-display text-xl text-zaika-cocoa">
-            Your selections
-          </h2>
-
-          <div className="mt-4 flex flex-wrap gap-2">
-            {searchPreferences.ingredients.map((item) => (
-              <span
-                key={item}
-                className="rounded-full bg-zaika-wine/10 px-4 py-2 text-sm text-zaika-cocoa"
-              >
-                {item}
-              </span>
-            ))}
-
-            {searchPreferences.cuisines.map((item) => (
-              <span
-                key={item}
-                className="rounded-full bg-zaika-wine/10 px-4 py-2 text-sm text-zaika-cocoa"
-              >
-                {item}
-              </span>
-            ))}
-
-            {searchPreferences.mealType && (
-              <span className="rounded-full bg-zaika-wine/10 px-4 py-2 text-sm text-zaika-cocoa">
-                {searchPreferences.mealType}
-              </span>
-            )}
-
-            {searchPreferences.dietaryPreferences.map((item) => (
-              <span
-                key={item}
-                className="rounded-full bg-zaika-wine/10 px-4 py-2 text-sm text-zaika-cocoa"
-              >
-                {item}
-              </span>
-            ))}
-          </div>
-        </section>
-
-        {/* Results Heading */}
-        <div className="mb-7 flex items-end justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-[0.2em] text-zaika-caramel">
-              A little inspiration
-            </p>
-
-            <h2 className="mt-2 font-display text-3xl text-zaika-cocoa">
-              Recipes to explore
-            </h2>
-          </div>
-
-          <p className="text-sm text-zaika-cocoa/60">
-            {recipes.length} recipes
-          </p>
-        </div>
-
-        {/* Recipe Cards */}
-        <div className="grid gap-8 sm:grid-cols-2 lg:grid-cols-3">
-          {recipes.map((recipe) => (
-            <article
-              key={recipe.id}
-              onClick={() => navigate(`/recipes/${recipe.id}`)}
-              className="group cursor-pointer overflow-hidden rounded-2xl border border-zaika-caramel/15 bg-white/70 transition hover:-translate-y-1 hover:shadow-lg"
-            >
-              <div className="aspect-[4/3] overflow-hidden">
-                <img
-                  src={recipe.image}
-                  alt={recipe.name}
-                  className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
-                />
-              </div>
-
-              <div className="p-6">
-                <div className="flex flex-wrap gap-2 text-xs text-zaika-caramel">
-                  <span>{recipe.cuisine}</span>
-                  <span>·</span>
-                  <span>{recipe.difficulty}</span>
-                </div>
-
-                <h3 className="mt-3 font-display text-2xl text-zaika-cocoa">
-                  {recipe.name}
-                </h3>
-
-                <p className="mt-3 text-sm leading-relaxed text-zaika-cocoa/70">
-                  {recipe.description}
-                </p>
-
-                <div className="mt-6 flex items-center justify-between border-t border-zaika-caramel/15 pt-4">
-                  <span className="text-sm text-zaika-cocoa">
-                    ◷ {recipe.time}
-                  </span>
-
-                  <span className="text-sm font-medium text-zaika-wine transition group-hover:translate-x-1">
-                    View recipe →
-                  </span>
-                </div>
-              </div>
-            </article>
-          ))}
-        </div>
-
+        <RecipeResultsSection
+          recipes={filteredRecipes}
+          ingredients={ingredients}
+          searchPreferences={searchPreferences}
+          searchQuery={searchQuery}
+          onClearFilters={clearFilters}
+        />
       </div>
     </main>
   )

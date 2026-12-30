@@ -24,12 +24,22 @@ client/
     components/
       discover/       # Discovery form and page-specific components
       home/           # Landing page components
-    pages/            # Route-level pages
+      recipes/        # Section components for recipe results and details
+    data/             # Sample recipe data
+    pages/            # Route-level pages, composed from page sections
+    utils/
+      array.js        # Shared array selection helpers
+      progress.js     # Shared progress calculations
+      strings.js      # Shared text normalization
 server/
   app/
     main.py           # FastAPI application
 vercel.json           # Frontend/API deployment and rewrite configuration
 ```
+
+Recipe pages are composed from larger page sections, rather than many tiny
+components. Shared helpers in `client/src/utils/` are generic and reused across
+features; recipe-specific filtering stays with the recipe results page.
 
 ## Requirements
 
