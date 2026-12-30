@@ -1,3 +1,4 @@
+
 const recipes = [
   {
     id: '1',
@@ -93,7 +94,7 @@ const recipes = [
 
     mealTypes: ['Lunch', 'Dinner'],
 
-    dietaryPreferences: ['Vegetarian'],
+    dietaryPreferences: [],
 
     image:
       'https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=1200',

@@ -2,6 +2,10 @@ import { getProgressPercentage } from '../../utils/progress.js'
 
 function RecipeCookingSection({
   recipe,
+  adjustedIngredients,
+  servings,
+  onDecreaseServings,
+  onIncreaseServings,
   checkedIngredients,
   completedSteps,
   activeStep,
@@ -14,10 +18,12 @@ function RecipeCookingSection({
     checkedIngredients.length,
     recipe.ingredients.length
   )
+
   const cookingProgress = getProgressPercentage(
     completedSteps.length,
     recipe.instructions.length
   )
+
   const currentStepIsComplete = completedSteps.includes(activeStep)
 
   return (
@@ -32,9 +38,43 @@ function RecipeCookingSection({
             Ingredients
           </h2>
 
-          <p className="mb-8 text-[#84592B]">
+          <p className="mb-6 text-[#84592B]">
             Gather everything before you begin.
           </p>
+
+          <div className="mb-8 flex items-center justify-between rounded-xl border border-[#84592B]/20 bg-white/50 p-4">
+            <div>
+              <p className="font-medium text-[#442D1C]">
+                Adjust servings
+              </p>
+              <p className="mt-1 text-xs text-[#84592B]">
+                Ingredient quantities update automatically
+              </p>
+            </div>
+
+            <div className="flex items-center gap-4">
+              <button
+                onClick={onDecreaseServings}
+                disabled={servings <= 1}
+                aria-label="Decrease servings"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-[#84592B]/30 text-lg text-[#442D1C] transition hover:bg-[#84592B]/10 disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                −
+              </button>
+
+              <span className="min-w-6 text-center font-display text-2xl text-[#442D1C]">
+                {servings}
+              </span>
+
+              <button
+                onClick={onIncreaseServings}
+                aria-label="Increase servings"
+                className="flex h-9 w-9 items-center justify-center rounded-full bg-[#442D1C] text-lg text-[#F5EBDD] transition hover:bg-[#743014]"
+              >
+                +
+              </button>
+            </div>
+          </div>
 
           <div className="mb-8">
             <div className="mb-2 flex justify-between text-sm text-[#84592B]">
@@ -53,7 +93,7 @@ function RecipeCookingSection({
           </div>
 
           <div className="space-y-4">
-            {recipe.ingredients.map((ingredient, index) => {
+            {adjustedIngredients.map((ingredient, index) => {
               const isChecked = checkedIngredients.includes(index)
 
               return (

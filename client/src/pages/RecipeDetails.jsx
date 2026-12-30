@@ -1,10 +1,12 @@
-import { useState } from 'react'
+
+import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
 import RecipeCookingSection from '../components/recipes/RecipeCookingSection.jsx'
 import RecipeHeroSection from '../components/recipes/RecipeHeroSection.jsx'
 import RecipeInformationSection from '../components/recipes/RecipeInformationSection.jsx'
 import recipes from '../data/recipes'
 import { toggleListItem } from '../utils/array.js'
+import { scaleIngredientQuantity } from '../utils/quantity.js'
 
 const EMPTY_PREFERENCES = {
   ingredients: [],
@@ -22,6 +24,11 @@ function RecipeDetails() {
   const [checkedIngredients, setCheckedIngredients] = useState([])
   const [completedSteps, setCompletedSteps] = useState([])
   const [activeStep, setActiveStep] = useState(0)
+  const [servings, setServings] = useState(recipe?.servings ?? 2)
+
+  useEffect(() => {
+    setServings(recipe?.servings ?? 2)
+  }, [recipeId])
 
   if (!recipe) {
     return (
@@ -43,6 +50,15 @@ function RecipeDetails() {
       </main>
     )
   }
+
+  const adjustedIngredients = recipe.ingredients.map((ingredient) => ({
+    ...ingredient,
+    quantity: scaleIngredientQuantity(
+      ingredient.quantity,
+      recipe.servings,
+      servings
+    ),
+  }))
 
   function goBackToRecipes() {
     navigate('/recipes', {
@@ -73,12 +89,25 @@ function RecipeDetails() {
     )
   }
 
+  function decreaseServings() {
+    setServings((previous) => Math.max(1, previous - 1))
+  }
+
+  function increaseServings() {
+    setServings((previous) => previous + 1)
+  }
+
   return (
     <main className="min-h-screen bg-[#F5EBDD]">
       <RecipeHeroSection recipe={recipe} onBack={goBackToRecipes} />
       <RecipeInformationSection recipe={recipe} />
+
       <RecipeCookingSection
         recipe={recipe}
+        adjustedIngredients={adjustedIngredients}
+        servings={servings}
+        onDecreaseServings={decreaseServings}
+        onIncreaseServings={increaseServings}
         checkedIngredients={checkedIngredients}
         completedSteps={completedSteps}
         activeStep={activeStep}
