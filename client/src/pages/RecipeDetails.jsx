@@ -1,11 +1,8 @@
-
 import { useEffect, useState } from 'react'
 import { useLocation, useNavigate, useParams } from 'react-router-dom'
-import RecipeCookingSection from '../components/recipes/RecipeCookingSection.jsx'
-import RecipeHeroSection from '../components/recipes/RecipeHeroSection.jsx'
-import RecipeInformationSection from '../components/recipes/RecipeInformationSection.jsx'
+import RecipeOverviewSection from '../components/recipes/RecipeOverivewSection.jsx'
+import GuidedCookingMode from '../components/recipes/GuidedCookingMode.jsx'
 import recipes from '../data/recipes'
-import { toggleListItem } from '../utils/array.js'
 import { scaleIngredientQuantity } from '../utils/quantity.js'
 
 const EMPTY_PREFERENCES = {
@@ -19,15 +16,21 @@ function RecipeDetails() {
   const { recipeId } = useParams()
   const location = useLocation()
   const navigate = useNavigate()
+
   const recipe = recipes.find((item) => item.id === recipeId)
 
+  const [isCooking, setIsCooking] = useState(false)
+  const [servings, setServings] = useState(recipe?.servings ?? 2)
   const [checkedIngredients, setCheckedIngredients] = useState([])
   const [completedSteps, setCompletedSteps] = useState([])
   const [activeStep, setActiveStep] = useState(0)
-  const [servings, setServings] = useState(recipe?.servings ?? 2)
 
   useEffect(() => {
     setServings(recipe?.servings ?? 2)
+    setIsCooking(false)
+    setCheckedIngredients([])
+    setCompletedSteps([])
+    setActiveStep(0)
   }, [recipeId])
 
   if (!recipe) {
@@ -67,7 +70,11 @@ function RecipeDetails() {
   }
 
   function toggleIngredient(index) {
-    setCheckedIngredients((previous) => toggleListItem(previous, index))
+    setCheckedIngredients((previous) =>
+      previous.includes(index)
+        ? previous.filter((item) => item !== index)
+        : [...previous, index]
+    )
   }
 
   function completeStep() {
@@ -75,47 +82,47 @@ function RecipeDetails() {
       previous.includes(activeStep) ? previous : [...previous, activeStep]
     )
 
-    setActiveStep((previous) =>
-      Math.min(previous + 1, recipe.instructions.length - 1)
-    )
+    if (activeStep < recipe.instructions.length - 1) {
+      setActiveStep((previous) => previous + 1)
+    } else {
+      setIsCooking(false)
+    }
   }
 
   function goToPreviousStep() {
-    const previousStep = Math.max(activeStep - 1, 0)
-
-    setActiveStep(previousStep)
-    setCompletedSteps((previous) =>
-      previous.filter((step) => step !== previousStep)
-    )
-  }
-
-  function decreaseServings() {
-    setServings((previous) => Math.max(1, previous - 1))
-  }
-
-  function increaseServings() {
-    setServings((previous) => previous + 1)
+    setActiveStep((previous) => Math.max(previous - 1, 0))
   }
 
   return (
     <main className="min-h-screen bg-[#F5EBDD]">
-      <RecipeHeroSection recipe={recipe} onBack={goBackToRecipes} />
-      <RecipeInformationSection recipe={recipe} />
-
-      <RecipeCookingSection
-        recipe={recipe}
-        adjustedIngredients={adjustedIngredients}
-        servings={servings}
-        onDecreaseServings={decreaseServings}
-        onIncreaseServings={increaseServings}
-        checkedIngredients={checkedIngredients}
-        completedSteps={completedSteps}
-        activeStep={activeStep}
-        onToggleIngredient={toggleIngredient}
-        onCompleteStep={completeStep}
-        onPreviousStep={goToPreviousStep}
-        onSelectStep={setActiveStep}
-      />
+      {isCooking ? (
+        <GuidedCookingMode
+          recipe={recipe}
+          adjustedIngredients={adjustedIngredients}
+          checkedIngredients={checkedIngredients}
+          completedSteps={completedSteps}
+          activeStep={activeStep}
+          onToggleIngredient={toggleIngredient}
+          onCompleteStep={completeStep}
+          onPreviousStep={goToPreviousStep}
+          onSelectStep={setActiveStep}
+          onExit={() => setIsCooking(false)}
+        />
+      ) : (
+        <RecipeOverviewSection
+          recipe={recipe}
+          adjustedIngredients={adjustedIngredients}
+          servings={servings}
+          onDecreaseServings={() =>
+            setServings((previous) => Math.max(1, previous - 1))
+          }
+          onIncreaseServings={() =>
+            setServings((previous) => previous + 1)
+          }
+          onStartCooking={() => setIsCooking(true)}
+          onBack={goBackToRecipes}
+        />
+      )}
     </main>
   )
 }
