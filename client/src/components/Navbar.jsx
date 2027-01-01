@@ -2,6 +2,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom'
 
 function Navbar() {
     const { pathname } = useLocation()
+    const isDiscoverPage = pathname === '/discover'
     const isRecipeDetails = /^\/recipes\/[^/]+$/.test(pathname)
 
     const linkStyle = ({ isActive }) =>
@@ -14,9 +15,11 @@ function Navbar() {
     return (
         <nav
             className={`absolute left-0 top-0 z-30 w-full px-6 py-6 md:px-12 ${
-                isRecipeDetails
-                    ? 'border-b border-white/10 bg-[#22160F]/75 backdrop-blur-md'
-                    : ''
+                isDiscoverPage
+                    ? 'bg-zaika-wine backdrop-blur-md'
+                    : isRecipeDetails
+                      ? 'border-b border-white/10 bg-[#22160F]/75 backdrop-blur-md'
+                      : ''
             }`}
         >
             <div className="mx-auto flex max-w-7xl items-center justify-between">
@@ -39,12 +42,12 @@ function Navbar() {
                         Discover
                     </NavLink>
 
-                    <NavLink to="/kitchen" className={linkStyle}>
-                        My Kitchen
+                    <NavLink to="/planner" className={linkStyle}>
+                        Planner
                     </NavLink>
 
-                    <NavLink to="/saved" className={linkStyle}>
-                        Saved
+                    <NavLink to="/dashboard" className={linkStyle}>
+                        Dashboard
                     </NavLink>
                 </div>
 

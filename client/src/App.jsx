@@ -37,8 +37,8 @@ function App() {
           <Route path="/discover" element={<Discover />} />
           <Route path="/recipes" element={<RecipeResults />} />
           <Route path="/recipes/:recipeId" element={<RecipeDetails />} />
-          <Route path="/kitchen" element={<ComingSoon title="My Kitchen" />} />
-          <Route path="/saved" element={<ComingSoon title="Saved Recipes" />} />
+          <Route path="/planner" element={<ComingSoon title="Planner" />} />
+          <Route path="/dashboard" element={<ComingSoon title="Dashboard" />} />
           <Route path="/login" element={<ComingSoon title="Welcome Back" />} />
           <Route path="*" element={<ComingSoon title="Page not found" />} />
         </Routes>

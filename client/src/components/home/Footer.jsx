@@ -5,8 +5,8 @@ const exploreLinks = [
 ];
 
 const accountLinks = [
-  { label: "My Kitchen", href: "/kitchen" },
-  { label: "Saved recipes", href: "/saved" },
+  { label: "Planner", href: "/planner" },
+  { label: "Dashboard", href: "/dashboard" },
   { label: "Sign in", href: "/login" },
 ];
 

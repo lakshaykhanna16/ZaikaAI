@@ -1,13 +1,11 @@
-import DiscoverHero from '../components/discover/DiscoverHero.jsx'
-import IngredientSearch from '../components/discover/IngredientSearch.jsx'
+import DiscoverRecipes from '../components/discover/DiscoverRecipes.jsx'
 
 function Discover() {
-    return (
-        <main className="min-h-screen bg-zaika-batter">
-            <DiscoverHero />
-            <IngredientSearch />
-        </main>
-    )
+  return (
+    <main className="min-h-screen bg-[#F5EBDD]">
+      <DiscoverRecipes />
+    </main>
+  )
 }
 
 export default Discover
