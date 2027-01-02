@@ -1,5 +1,12 @@
 from fastapi import APIRouter, Query, HTTPException
-from app.services.mealdb import search_meals, lookup_meal, get_categories,get_areas,filter_meals
+from app.services.mealdb import (
+    search_meals,
+    lookup_meal,
+    get_categories,
+    get_areas,
+    filter_meals,
+    get_discover_meals
+)
 from app.utils.recipes import extract_ingredients
 
 router = APIRouter(
@@ -48,6 +55,21 @@ async def list_categories():
 async def list_cuisines():
     cuisines = await get_areas()
     return cuisines
+
+@router.get("/discover")
+async def discover_recipes():
+    meals = await get_discover_meals()
+
+    results = []
+
+    for meal in meals:
+        results.append({
+            "id": meal.get("idMeal"),
+            "name": meal.get("strMeal"),
+            "image": meal.get("strMealThumb")
+        })
+
+    return results
 
 @router.get("/{recipe_id}")
 async def get_recipe_details(recipe_id: str):

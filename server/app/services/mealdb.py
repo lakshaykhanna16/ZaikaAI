@@ -55,3 +55,25 @@ async def filter_meals(filter_type: str, value: str):
         data = response.json()
 
         return data.get("meals") or []
+    
+
+async def get_discover_meals():
+    categories = ["Chicken", "Seafood", "Vegetarian", "Dessert"]
+
+    all_meals = []
+
+    for category in categories:
+        meals = await filter_meals("c", category)
+        all_meals.extend(meals)
+
+    unique_meals = []
+    seen_ids = set()
+
+    for meal in all_meals:
+        meal_id = meal.get("idMeal")
+
+        if meal_id not in seen_ids:
+            seen_ids.add(meal_id)
+            unique_meals.append(meal)
+
+    return unique_meals
